@@ -36,7 +36,7 @@ class SidebarMenu
             ],
             'mandor' => [
                 ['label' => 'Dashboard', 'route' => 'mandor.dashboard', 'active' => 'mandor.dashboard'],
-                ['label' => 'Permintaan Saya', 'route' => 'mandor.permintaan.index', 'active' => 'mandor.permintaan.index'],
+                ['label' => 'Permintaan Saya', 'route' => 'mandor.permintaan.index', 'active' => 'mandor.permintaan.index|mandor.permintaan.show'],
                 ['label' => 'Buat Permintaan', 'route' => 'mandor.permintaan.create', 'active' => 'mandor.permintaan.create'],
                 ['label' => 'Notifikasi', 'route' => 'mandor.notifikasi.index', 'active' => 'mandor.notifikasi.*'],
             ],

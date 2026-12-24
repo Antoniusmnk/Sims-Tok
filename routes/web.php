@@ -2,7 +2,11 @@
 
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BarangKeluarController;
+use App\Http\Controllers\BarangMasukController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LogistikPermintaanController;
+use App\Http\Controllers\MandorPermintaanController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PenggunaController;
@@ -67,9 +71,23 @@ Route::prefix('logistik')
     ->middleware(['auth', 'peran:logistik'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'logistik'])->name('dashboard');
-        Route::get('/barang-masuk', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Barang Masuk')->name('barang-masuk.index');
-        Route::get('/permintaan', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Daftar Permintaan')->name('permintaan.index');
-        Route::get('/barang-keluar', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Barang Keluar')->name('barang-keluar.index');
+
+        // Barang Masuk (+ Sync Offline)
+        Route::get('/barang-masuk', [BarangMasukController::class, 'index'])->name('barang-masuk.index');
+        Route::get('/barang-masuk/input', [BarangMasukController::class, 'create'])->name('barang-masuk.create');
+        Route::post('/barang-masuk', [BarangMasukController::class, 'store'])->name('barang-masuk.store');
+        Route::post('/barang-masuk/sync-offline', [BarangMasukController::class, 'syncOffline'])->name('barang-masuk.sync-offline');
+
+        // Permintaan & Verifikasi
+        Route::get('/permintaan', [LogistikPermintaanController::class, 'index'])->name('permintaan.index');
+        Route::get('/permintaan/{permintaan}', [LogistikPermintaanController::class, 'show'])->name('permintaan.show');
+        Route::post('/permintaan/{permintaan}/verifikasi', [LogistikPermintaanController::class, 'verifikasi'])->name('permintaan.verifikasi');
+
+        // Barang Keluar
+        Route::get('/barang-keluar', [BarangKeluarController::class, 'index'])->name('barang-keluar.index');
+        Route::get('/barang-keluar/buat', [BarangKeluarController::class, 'create'])->name('barang-keluar.create');
+        Route::post('/barang-keluar', [BarangKeluarController::class, 'store'])->name('barang-keluar.store');
+
         Route::get('/monitoring-stok', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Monitoring Stok')->name('monitoring.index');
         Route::get('/transaksi', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Daftar Transaksi (Arsip Terkunci)')->name('transaksi.index');
         Route::get('/penyesuaian-stok', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Penyesuaian Stok')->name('penyesuaian.index');
@@ -91,8 +109,10 @@ Route::prefix('mandor')
     ->middleware(['auth', 'peran:mandor'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'mandor'])->name('dashboard');
-        Route::get('/permintaan', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Permintaan Saya')->name('permintaan.index');
-        Route::get('/permintaan/buat', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Buat Permintaan Material')->name('permintaan.create');
+        Route::get('/permintaan', [MandorPermintaanController::class, 'index'])->name('permintaan.index');
+        Route::get('/permintaan/buat', [MandorPermintaanController::class, 'create'])->name('permintaan.create');
+        Route::post('/permintaan', [MandorPermintaanController::class, 'store'])->name('permintaan.store');
+        Route::get('/permintaan/{permintaan}', [MandorPermintaanController::class, 'show'])->name('permintaan.show');
         Route::get('/notifikasi', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Notifikasi')->name('notifikasi.index');
     });
 
