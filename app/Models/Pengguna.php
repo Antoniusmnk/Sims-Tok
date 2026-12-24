@@ -63,6 +63,17 @@ class Pengguna extends Authenticatable
         };
     }
 
+    public function dashboardRouteName(): string
+    {
+        return match ($this->peran) {
+            'administrator' => 'admin.dashboard',
+            'logistik' => 'logistik.dashboard',
+            'mandor' => 'mandor.dashboard',
+            'manajemen' => 'manajemen.dashboard',
+            default => 'landing',
+        };
+    }
+
     public function barangMasuk(): HasMany
     {
         return $this->hasMany(BarangMasuk::class, 'id_pengguna', 'id_pengguna');
