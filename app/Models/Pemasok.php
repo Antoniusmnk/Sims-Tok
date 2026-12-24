@@ -19,6 +19,9 @@ class Pemasok extends Model
         'nama',
         'telepon',
         'alamat',
+        'email',
+        'kontak_person',
+        'catatan',
         'status',
     ];
 

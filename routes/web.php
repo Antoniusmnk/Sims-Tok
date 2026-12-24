@@ -1,7 +1,12 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\PemasokController;
+use App\Http\Controllers\PenggunaController;
+use App\Http\Controllers\ProyekController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Umum (Public)
@@ -16,11 +21,44 @@ Route::prefix('admin')
     ->middleware(['auth', 'peran:administrator'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
-        Route::get('/material', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Data Material')->name('material.index');
-        Route::get('/proyek', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Lokasi / Proyek')->name('proyek.index');
-        Route::get('/pemasok', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Data Pemasok')->name('pemasok.index');
-        Route::get('/pengguna', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Manajemen Pengguna')->name('pengguna.index');
-        Route::get('/audit-log', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Audit Log')->name('audit-log.index');
+
+        // Data Material
+        Route::get('/material', [MaterialController::class, 'index'])->name('material.index');
+        Route::get('/material/tambah', [MaterialController::class, 'create'])->name('material.create');
+        Route::post('/material', [MaterialController::class, 'store'])->name('material.store');
+        Route::get('/material/{material}', [MaterialController::class, 'show'])->name('material.show');
+        Route::get('/material/{material}/edit', [MaterialController::class, 'edit'])->name('material.edit');
+        Route::put('/material/{material}', [MaterialController::class, 'update'])->name('material.update');
+        Route::patch('/material/{material}/status', [MaterialController::class, 'toggleStatus'])->name('material.toggle-status');
+        Route::delete('/material/{material}', [MaterialController::class, 'destroy'])->name('material.destroy');
+
+        // Data Lokasi / Proyek
+        Route::get('/proyek', [ProyekController::class, 'index'])->name('proyek.index');
+        Route::get('/proyek/tambah', [ProyekController::class, 'create'])->name('proyek.create');
+        Route::post('/proyek', [ProyekController::class, 'store'])->name('proyek.store');
+        Route::get('/proyek/{proyek}/edit', [ProyekController::class, 'edit'])->name('proyek.edit');
+        Route::put('/proyek/{proyek}', [ProyekController::class, 'update'])->name('proyek.update');
+        Route::patch('/proyek/{proyek}/status', [ProyekController::class, 'toggleStatus'])->name('proyek.toggle-status');
+
+        // Data Pemasok
+        Route::get('/pemasok', [PemasokController::class, 'index'])->name('pemasok.index');
+        Route::get('/pemasok/tambah', [PemasokController::class, 'create'])->name('pemasok.create');
+        Route::post('/pemasok', [PemasokController::class, 'store'])->name('pemasok.store');
+        Route::get('/pemasok/{pemasok}/edit', [PemasokController::class, 'edit'])->name('pemasok.edit');
+        Route::put('/pemasok/{pemasok}', [PemasokController::class, 'update'])->name('pemasok.update');
+        Route::patch('/pemasok/{pemasok}/status', [PemasokController::class, 'toggleStatus'])->name('pemasok.toggle-status');
+
+        // Manajemen Pengguna
+        Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna.index');
+        Route::get('/pengguna/tambah', [PenggunaController::class, 'create'])->name('pengguna.create');
+        Route::post('/pengguna', [PenggunaController::class, 'store'])->name('pengguna.store');
+        Route::get('/pengguna/{pengguna}/edit', [PenggunaController::class, 'edit'])->name('pengguna.edit');
+        Route::put('/pengguna/{pengguna}', [PenggunaController::class, 'update'])->name('pengguna.update');
+        Route::get('/pengguna/{pengguna}/reset-sandi', [PenggunaController::class, 'showResetPassword'])->name('pengguna.reset-password');
+        Route::put('/pengguna/{pengguna}/reset-sandi', [PenggunaController::class, 'resetPassword'])->name('pengguna.reset-password.update');
+
+        // Audit Log
+        Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
     });
 
 // Petugas Logistik Lapangan
@@ -36,7 +74,14 @@ Route::prefix('logistik')
         Route::get('/transaksi', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Daftar Transaksi (Arsip Terkunci)')->name('transaksi.index');
         Route::get('/penyesuaian-stok', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Penyesuaian Stok')->name('penyesuaian.index');
         Route::get('/laporan', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Laporan')->name('laporan.index');
-        Route::get('/pemasok', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Data Pemasok')->name('pemasok.index');
+
+        // Data Pemasok (Petugas logistik dapat tambah & edit pemasok saat penerimaan barang)
+        Route::get('/pemasok', [PemasokController::class, 'index'])->name('pemasok.index');
+        Route::get('/pemasok/tambah', [PemasokController::class, 'create'])->name('pemasok.create');
+        Route::post('/pemasok', [PemasokController::class, 'store'])->name('pemasok.store');
+        Route::get('/pemasok/{pemasok}/edit', [PemasokController::class, 'edit'])->name('pemasok.edit');
+        Route::put('/pemasok/{pemasok}', [PemasokController::class, 'update'])->name('pemasok.update');
+
         Route::get('/notifikasi', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Notifikasi')->name('notifikasi.index');
     });
 
