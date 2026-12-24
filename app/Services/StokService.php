@@ -9,6 +9,7 @@ use App\Models\Material;
 use App\Models\MutasiStok;
 use App\Models\Notifikasi;
 use App\Models\Pengguna;
+use App\Models\PenyesuaianStok;
 use App\Models\Permintaan;
 use App\Support\FormatHelper;
 use App\Support\KodeGenerator;
@@ -157,6 +158,56 @@ class StokService
             AuditLogger::catat($petugas, 'Mencatat barang keluar', $kodeKeluar);
 
             return $barangKeluar;
+        });
+    }
+
+    public function catatPenyesuaianStok(array $data, Pengguna $petugas): PenyesuaianStok
+    {
+        return DB::transaction(function () use ($data, $petugas) {
+            /** @var Material $material */
+            $material = Material::where('id_material', $data['id_material'])
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $stokSebelum = (float) $material->stok_saat_ini;
+            $stokSesudah = (float) $data['stok_sesudah'];
+            $selisih = $stokSesudah - $stokSebelum;
+
+            $penyesuaian = PenyesuaianStok::create([
+                'tanggal' => $data['tanggal'] ?? now()->toDateString(),
+                'id_material' => $material->id_material,
+                'id_pengguna' => $petugas->id_pengguna,
+                'stok_sebelum' => $stokSebelum,
+                'stok_sesudah' => $stokSesudah,
+                'alasan' => $data['alasan'],
+                'keterangan' => ($data['keterangan'] ?? null) ?: null,
+            ]);
+
+            $material->stok_saat_ini = $stokSesudah;
+            $material->perbaruiStatusStok();
+
+            $referensi = 'OPN-' . str_pad((string) $penyesuaian->id_penyesuaian, 3, '0', STR_PAD_LEFT);
+
+            MutasiStok::create([
+                'kode' => KodeGenerator::next('mutasi_stok', 'kode', 'TRX'),
+                'tanggal' => $penyesuaian->tanggal,
+                'id_material' => $material->id_material,
+                'jenis' => 'Penyesuaian',
+                'jumlah' => $selisih,
+                'nilai' => abs($selisih) * (float) $material->harga_satuan,
+                'referensi' => $referensi,
+                'terkunci' => true,
+            ]);
+
+            $this->periksaDanBuatNotifikasiStok($material);
+
+            AuditLogger::catat(
+                $petugas,
+                'Melakukan penyesuaian stok',
+                "{$material->kode} ({$data['alasan']})"
+            );
+
+            return $penyesuaian;
         });
     }
 

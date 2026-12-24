@@ -11,7 +11,6 @@ use App\Models\Pemasok;
 use App\Models\Pengguna;
 use App\Models\Permintaan;
 use App\Models\Proyek;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -98,12 +97,5 @@ class DashboardController extends Controller
         ];
 
         return view('dashboard.manajemen', compact('stats', 'materialAktif'));
-    }
-
-    public function comingSoon(Request $request): View
-    {
-        $modul = $request->route()->defaults['modul'] ?? 'Modul Sistem';
-
-        return view('components.coming-soon', compact('modul'));
     }
 }

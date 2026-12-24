@@ -5,12 +5,17 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BarangKeluarController;
 use App\Http\Controllers\BarangMasukController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\LogistikPermintaanController;
 use App\Http\Controllers\MandorPermintaanController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\MonitoringStokController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PemasokController;
 use App\Http\Controllers\PenggunaController;
+use App\Http\Controllers\PenyesuaianStokController;
 use App\Http\Controllers\ProyekController;
+use App\Http\Controllers\TransaksiController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Umum (Public)
@@ -88,19 +93,33 @@ Route::prefix('logistik')
         Route::get('/barang-keluar/buat', [BarangKeluarController::class, 'create'])->name('barang-keluar.create');
         Route::post('/barang-keluar', [BarangKeluarController::class, 'store'])->name('barang-keluar.store');
 
-        Route::get('/monitoring-stok', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Monitoring Stok')->name('monitoring.index');
-        Route::get('/transaksi', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Daftar Transaksi (Arsip Terkunci)')->name('transaksi.index');
-        Route::get('/penyesuaian-stok', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Penyesuaian Stok')->name('penyesuaian.index');
-        Route::get('/laporan', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Laporan')->name('laporan.index');
+        // Monitoring Stok
+        Route::get('/monitoring-stok', [MonitoringStokController::class, 'index'])->name('monitoring.index');
+        Route::get('/monitoring-stok/{material}', [MonitoringStokController::class, 'show'])->name('monitoring.show');
 
-        // Data Pemasok (Petugas logistik dapat tambah & edit pemasok saat penerimaan barang)
+        // Transaksi (Arsip Terkunci) & Export PDF
+        Route::get('/transaksi', [TransaksiController::class, 'index'])->name('transaksi.index');
+        Route::get('/transaksi/pdf', [TransaksiController::class, 'exportPdf'])->name('transaksi.pdf');
+
+        // Penyesuaian Stok (Opname)
+        Route::get('/penyesuaian-stok', [PenyesuaianStokController::class, 'index'])->name('penyesuaian.index');
+        Route::post('/penyesuaian-stok', [PenyesuaianStokController::class, 'store'])->name('penyesuaian.store');
+
+        // Laporan & Export PDF
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
+
+        // Data Pemasok
         Route::get('/pemasok', [PemasokController::class, 'index'])->name('pemasok.index');
         Route::get('/pemasok/tambah', [PemasokController::class, 'create'])->name('pemasok.create');
         Route::post('/pemasok', [PemasokController::class, 'store'])->name('pemasok.store');
         Route::get('/pemasok/{pemasok}/edit', [PemasokController::class, 'edit'])->name('pemasok.edit');
         Route::put('/pemasok/{pemasok}', [PemasokController::class, 'update'])->name('pemasok.update');
 
-        Route::get('/notifikasi', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Notifikasi')->name('notifikasi.index');
+        // Notifikasi
+        Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+        Route::patch('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'markRead'])->name('notifikasi.read');
+        Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'markAllRead'])->name('notifikasi.read-all');
     });
 
 // Mandor
@@ -113,7 +132,10 @@ Route::prefix('mandor')
         Route::get('/permintaan/buat', [MandorPermintaanController::class, 'create'])->name('permintaan.create');
         Route::post('/permintaan', [MandorPermintaanController::class, 'store'])->name('permintaan.store');
         Route::get('/permintaan/{permintaan}', [MandorPermintaanController::class, 'show'])->name('permintaan.show');
-        Route::get('/notifikasi', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Notifikasi')->name('notifikasi.index');
+
+        Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+        Route::patch('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'markRead'])->name('notifikasi.read');
+        Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'markAllRead'])->name('notifikasi.read-all');
     });
 
 // Manajemen Proyek
@@ -122,8 +144,17 @@ Route::prefix('manajemen')
     ->middleware(['auth', 'peran:manajemen'])
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'manajemen'])->name('dashboard');
-        Route::get('/monitoring-stok', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Monitoring Stok')->name('monitoring.index');
-        Route::get('/transaksi', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Daftar Transaksi (Arsip Terkunci)')->name('transaksi.index');
-        Route::get('/laporan', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Laporan')->name('laporan.index');
-        Route::get('/notifikasi', [DashboardController::class, 'comingSoon'])->defaults('modul', 'Notifikasi')->name('notifikasi.index');
+
+        Route::get('/monitoring-stok', [MonitoringStokController::class, 'index'])->name('monitoring.index');
+        Route::get('/monitoring-stok/{material}', [MonitoringStokController::class, 'show'])->name('monitoring.show');
+
+        Route::get('/transaksi', [TransaksiController::class, 'index'])->name('transaksi.index');
+        Route::get('/transaksi/pdf', [TransaksiController::class, 'exportPdf'])->name('transaksi.pdf');
+
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
+
+        Route::get('/notifikasi', [NotifikasiController::class, 'index'])->name('notifikasi.index');
+        Route::patch('/notifikasi/{notifikasi}/baca', [NotifikasiController::class, 'markRead'])->name('notifikasi.read');
+        Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'markAllRead'])->name('notifikasi.read-all');
     });
