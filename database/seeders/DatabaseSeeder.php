@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
     {
         $password = Hash::make('password');
 
-        // 1. Pengguna (4 role utama + 1 mandor tambahan sesuai mockup)
+        // 1. Pengguna (1 akun per role = 4 role)
         $admin = Pengguna::create([
             'nama' => 'Admin SIM-STOK',
             'username' => 'admin',
@@ -54,17 +54,7 @@ class DatabaseSeeder extends Seeder
             'kata_sandi' => $password,
             'peran' => 'mandor',
             'status' => 'Aktif',
-            'catatan' => 'Mandor proyek Gedung Kuliah A',
-        ]);
-
-        $mandor2 = Pengguna::create([
-            'nama' => 'Surya',
-            'username' => 'surya',
-            'email' => 'surya@simstok.test',
-            'kata_sandi' => $password,
-            'peran' => 'mandor',
-            'status' => 'Aktif',
-            'catatan' => 'Mandor proyek Gedung Kuliah B',
+            'catatan' => 'Mandor proyek lapangan',
         ]);
 
         $manajemen = Pengguna::create([
@@ -102,7 +92,7 @@ class DatabaseSeeder extends Seeder
             'kode' => 'PRY-002',
             'nama' => 'Gedung Kuliah B',
             'jenis' => 'Proyek',
-            'penanggung_jawab' => 'Surya',
+            'penanggung_jawab' => 'Andi Pratama',
             'tanggal_mulai' => now()->subDays(7)->toDateString(),
             'estimasi_selesai' => now()->addMonths(4)->toDateString(),
             'alamat' => 'Blok Barat',
