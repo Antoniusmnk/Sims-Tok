@@ -83,8 +83,8 @@
 </div>
 
 {{-- Modal Konfirmasi Hapus Material (sesuai mockup 04_hpsAdmData-Material 2) --}}
-<div id="modal-hapus-material" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 p-4">
-    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+<div id="modal-hapus-material" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl sim-modal-pop">
         <h3 class="text-lg font-bold text-slate-900">Hapus material?</h3>
         <p class="mt-2 text-sm text-slate-600 leading-relaxed">
             Data <strong id="modal-hapus-nama"></strong> hanya bisa dihapus jika belum ada transaksi.

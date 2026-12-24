@@ -8,7 +8,7 @@
     <p class="text-sm text-slate-500 mt-1">Tugas dan peringatan hari ini.</p>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7 sim-stagger">
     <x-stat-card label="Permintaan Menunggu" :value="$stats['permintaanMenunggu']" />
     <x-stat-card label="Stok Menipis" :value="$stats['stokMenipis']" tone="amber" />
     <x-stat-card label="Stok Kritis" :value="$stats['stokKritis']" tone="red" />

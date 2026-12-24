@@ -34,7 +34,7 @@
     };
 @endphp
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6 sim-stagger">
     <x-stat-card label="Stok Saat Ini" :value="\App\Support\FormatHelper::angka($material->stok_saat_ini) . ' ' . $material->satuan" />
     <x-stat-card label="Stok Minimum" :value="\App\Support\FormatHelper::angka($material->stok_minimum) . ' ' . $material->satuan" />
     <x-stat-card label="Persen dari Minimum" :value="number_format($persenMinimum, 1, ',', '.') . '%'" />
@@ -44,10 +44,22 @@
 <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 mb-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
     <div class="text-sm font-bold text-slate-900 mb-3">{{ $material->nama }}</div>
     <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
-        <div class="h-full rounded-full {{ $barColor }}" style="width: {{ $barWidth }}%"></div>
+        <div id="stok-progress-bar" class="h-full rounded-full {{ $barColor }} transition-all duration-700 ease-out" style="width: 0%" data-target-width="{{ $barWidth }}%"></div>
     </div>
     <p class="mt-2.5 text-xs text-slate-600">{{ $keterangan }}</p>
 </div>
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const bar = document.getElementById('stok-progress-bar');
+        if (bar) {
+            requestAnimationFrame(() => {
+                bar.style.width = bar.dataset.targetWidth || '0%';
+            });
+        }
+    });
+</script>
+@endpush
 
 <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
     <div class="overflow-x-auto">

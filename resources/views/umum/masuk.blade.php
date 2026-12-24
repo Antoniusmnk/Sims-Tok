@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="min-h-screen flex items-center justify-center p-4 sm:p-8 bg-[#F4F7FB]">
-    <div class="w-full max-w-5xl bg-white rounded-2xl shadow-lg border border-slate-200/70 overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[540px]">
+    <div class="sim-fade-in w-full max-w-5xl bg-white rounded-2xl shadow-lg border border-slate-200/70 overflow-hidden grid grid-cols-1 md:grid-cols-2 min-h-[540px]">
         {{-- Panel Kiri (Gradient Biru) --}}
         <div class="sim-hero-gradient text-white p-8 sm:p-12 flex flex-col justify-between">
             <div>
@@ -59,18 +59,29 @@
                         <label for="kata_sandi" class="block text-xs font-semibold text-slate-700 mb-1.5">
                             Kata Sandi
                         </label>
-                        <input id="kata_sandi"
-                               name="kata_sandi"
-                               type="password"
-                               required
-                               autocomplete="current-password"
-                               placeholder="••••••••"
-                               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#1A66FF] focus:outline-none focus:ring-2 focus:ring-[#1A66FF]/20">
+                        <div class="relative">
+                            <input id="kata_sandi"
+                                   name="kata_sandi"
+                                   type="password"
+                                   required
+                                   autocomplete="current-password"
+                                   placeholder="••••••••"
+                                   class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder-slate-400 focus:border-[#1A66FF] focus:outline-none focus:ring-2 focus:ring-[#1A66FF]/20 transition">
+                            <button type="button"
+                                    onclick="togglePasswordVisibility()"
+                                    aria-label="Tampilkan atau sembunyikan kata sandi"
+                                    class="absolute inset-y-0 right-0 px-3 text-slate-400 hover:text-slate-600 transition cursor-pointer">
+                                <svg id="icon-eye" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="pt-1">
                         <button type="submit"
-                                class="inline-flex items-center justify-center rounded-xl bg-[#1A66FF] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1455DB] transition cursor-pointer">
+                                class="inline-flex items-center justify-center rounded-xl bg-[#1A66FF] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1455DB] hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0 transition-all duration-150 cursor-pointer">
                             Masuk
                         </button>
                     </div>
@@ -84,4 +95,11 @@
         </div>
     </div>
 </div>
+<script>
+    function togglePasswordVisibility() {
+        const input = document.getElementById('kata_sandi');
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+    }
+</script>
 @endsection

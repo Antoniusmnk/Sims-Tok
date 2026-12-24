@@ -8,7 +8,7 @@
     <p class="text-sm text-slate-500 mt-1">Ringkasan data master dan aktivitas sistem.</p>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7 sim-stagger">
     <x-stat-card label="Jenis Material" :value="$stats['totalMaterial']" />
     <x-stat-card label="Pengguna Aktif" :value="$stats['penggunaAktif']" />
     <x-stat-card label="Pemasok Aktif" :value="$stats['pemasokAktif']" />

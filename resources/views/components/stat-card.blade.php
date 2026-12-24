@@ -13,7 +13,7 @@
     };
 @endphp
 
-<div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+<div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sim-card-hover">
     <div class="text-xs font-medium text-slate-500">{{ $label }}</div>
     <div class="mt-2 text-2xl sm:text-[26px] font-bold tracking-tight {{ $valueColor }}">
         {{ $value }}

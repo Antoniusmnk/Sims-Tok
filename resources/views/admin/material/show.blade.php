@@ -20,7 +20,7 @@
     </div>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7 sim-stagger">
     <x-stat-card label="Kode" :value="$material->kode" />
     <x-stat-card label="Stok Saat Ini" :value="\App\Support\FormatHelper::angka($material->stok_saat_ini) . ' ' . $material->satuan" />
     <x-stat-card label="Stok Minimum" :value="\App\Support\FormatHelper::angka($material->stok_minimum) . ' ' . $material->satuan" />

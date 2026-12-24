@@ -1,6 +1,10 @@
 @php
     $user = auth()->user();
     $menuItems = \App\Support\SidebarMenu::forUser($user);
+    $punyaNotif = in_array($user->peran, ['logistik', 'mandor', 'manajemen'], true);
+    $unreadNotifCount = $punyaNotif
+        ? \App\Models\Notifikasi::where('id_pengguna', $user->id_pengguna)->where('dibaca', false)->count()
+        : 0;
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -45,8 +49,13 @@
                 @foreach($menuItems as $item)
                     @php $isActive = request()->routeIs($item['active']); @endphp
                     <a href="{{ route($item['route']) }}"
-                       class="block rounded-xl px-4 py-2.5 text-sm font-medium transition {{ $isActive ? 'bg-[#1A66FF] text-white shadow-xs' : 'text-slate-200 hover:bg-white/10 hover:text-white' }}">
-                        {{ $item['label'] }}
+                       class="flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-150 {{ $isActive ? 'bg-[#1A66FF] text-white shadow-xs' : 'text-slate-200 hover:bg-white/10 hover:text-white hover:translate-x-0.5' }}">
+                        <span>{{ $item['label'] }}</span>
+                        @if($item['label'] === 'Notifikasi' && $unreadNotifCount > 0)
+                            <span class="ml-2 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold {{ $isActive ? 'bg-white text-[#1A66FF]' : 'bg-[#1A66FF] text-white' }}">
+                                {{ $unreadNotifCount }}
+                            </span>
+                        @endif
                     </a>
                 @endforeach
             </nav>
@@ -79,28 +88,46 @@
                 <span class="lg:hidden text-sm font-semibold text-slate-800">SIM-STOK</span>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3.5">
+                @if($punyaNotif)
+                    @php $notifRoute = $user->peran . '.notifikasi.index'; @endphp
+                    <a href="{{ route($notifRoute) }}"
+                       aria-label="Notifikasi"
+                       class="relative p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        @if($unreadNotifCount > 0)
+                            <span class="absolute top-1.5 right-1.5 flex h-2.5 w-2.5">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500"></span>
+                            </span>
+                        @endif
+                    </a>
+                @endif
                 <div class="text-right leading-tight">
                     <div class="text-xs sm:text-sm font-semibold text-slate-800">{{ $user->nama }}</div>
                     <div class="text-[11px] text-slate-500 hidden sm:block">{{ $user->label_peran }}</div>
                 </div>
-                <div class="w-8 h-8 rounded-full bg-[#1A66FF] text-white flex items-center justify-center text-xs font-bold">
+                <div class="w-8 h-8 rounded-full bg-[#1A66FF] text-white flex items-center justify-center text-xs font-bold shadow-xs">
                     {{ $user->inisial }}
                 </div>
             </div>
         </header>
 
         {{-- Page Content --}}
-        <main class="flex-1 p-5 sm:p-7">
+        <main class="flex-1 p-5 sm:p-7 sim-fade-in">
             @if(session('success'))
-                <div class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                    {{ session('success') }}
+                <div data-flash-alert class="sim-fade-in mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-center justify-between gap-3 transition-opacity duration-300">
+                    <span>{{ session('success') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 text-xs font-bold cursor-pointer">&times;</button>
                 </div>
             @endif
 
             @if(session('error'))
-                <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                    {{ session('error') }}
+                <div data-flash-alert class="sim-fade-in mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3 transition-opacity duration-300">
+                    <span>{{ session('error') }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" class="text-red-600 hover:text-red-900 text-xs font-bold cursor-pointer">&times;</button>
                 </div>
             @endif
 
@@ -117,6 +144,15 @@
         sidebar.classList.toggle('-translate-x-full', !open);
         backdrop.classList.toggle('hidden', !open);
     }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('[data-flash-alert]').forEach((el) => {
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 5000);
+        });
+    });
 </script>
 @stack('scripts')
 </body>

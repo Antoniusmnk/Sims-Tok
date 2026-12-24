@@ -10,6 +10,9 @@
     };
 @endphp
 
-<span class="inline-flex items-center rounded-full px-3 py-0.5 text-xs font-semibold {{ $classes }}">
+<span class="inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-xs font-semibold {{ $classes }}">
+    @if($status === 'Kritis')
+        <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+    @endif
     {{ $status }}
 </span>

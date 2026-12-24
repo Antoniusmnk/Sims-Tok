@@ -8,7 +8,7 @@
     <p class="text-sm text-slate-500 mt-1">Status permintaan material Anda.</p>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7 sim-stagger">
     <x-stat-card label="Permintaan Saya" :value="$stats['totalPermintaan']" />
     <x-stat-card label="Menunggu" :value="$stats['menunggu']" tone="amber" />
     <x-stat-card label="Selesai" :value="$stats['selesai']" tone="green" />
