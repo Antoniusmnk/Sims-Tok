@@ -230,4 +230,24 @@ class MonitoringLaporanNotifikasiTest extends TestCase
 
         $this->assertTrue($notifManajemen->fresh()->dibaca);
     }
+
+    public function test_seeder_menghasilkan_stok_awal_besi_beton_positif_pada_laporan_stok(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+
+        $manajemen = Pengguna::where('username', 'rina')->firstOrFail();
+        $this->actingAs($manajemen);
+
+        $res = $this->get(route('manajemen.laporan.index', ['tab' => 'stok']));
+        $res->assertOk();
+
+        $rows = collect($res->viewData('rows'))->keyBy('material');
+        $besi = $rows->get('Besi Beton 10 mm');
+
+        $this->assertNotNull($besi);
+        $this->assertSame(20.0, (float) $besi['stok_awal']);
+        $this->assertSame(50.0, (float) $besi['masuk']);
+        $this->assertSame(55.0, (float) $besi['keluar']);
+        $this->assertSame(15.0, (float) $besi['stok_akhir']);
+    }
 }

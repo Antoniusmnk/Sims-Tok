@@ -326,6 +326,17 @@ class DatabaseSeeder extends Seeder
             'terkunci' => true,
         ]);
 
+        MutasiStok::create([
+            'kode' => 'TRX-104',
+            'tanggal' => now()->subDays(2)->toDateString(),
+            'id_material' => $besi->id_material,
+            'jenis' => 'Keluar',
+            'jumlah' => 55,
+            'nilai' => 4675000,
+            'referensi' => 'BK-032',
+            'terkunci' => true,
+        ]);
+
         // 8. Notifikasi contoh
         foreach ([$logistik, $manajemen] as $penerima) {
             Notifikasi::create([
