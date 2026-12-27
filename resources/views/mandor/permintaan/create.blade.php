@@ -97,12 +97,23 @@
     $oldItems = old('items', [['id_material' => $materialList->first()?->id_material ?? '', 'jumlah_diminta' => '']]);
 @endphp
 <script>
-    const materials = @json($materialOptions);
-    const oldItems = @json($oldItems);
+    const materials = @json($materialOptions, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+    const oldItems = @json($oldItems, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
     let rowIdx = 0;
 
     function findMaterial(id) {
         return materials.find(m => String(m.id) === String(id));
+    }
+
+    function buatFieldWrapper(colClass, labelText, inputEl) {
+        const wrap = document.createElement('div');
+        wrap.className = colClass;
+        const label = document.createElement('label');
+        label.className = 'block text-xs font-semibold text-slate-700 mb-1.5';
+        label.textContent = labelText;
+        wrap.appendChild(label);
+        wrap.appendChild(inputEl);
+        return wrap;
     }
 
     function tambahBarisMaterial(preset = { id_material: '', jumlah_diminta: '' }) {
@@ -111,29 +122,57 @@
         const row = document.createElement('div');
         row.className = 'grid grid-cols-1 md:grid-cols-12 gap-4 items-end rounded-xl border border-slate-200 p-4';
 
-        const optionsHtml = ['<option value="">Pilih Material</option>']
-            .concat(materials.map(m => `<option value="${m.id}" ${String(preset.id_material) === String(m.id) ? 'selected' : ''}>${m.nama}</option>`))
-            .join('');
+        const selectEl = document.createElement('select');
+        selectEl.name = `items[${idx}][id_material]`;
+        selectEl.required = true;
+        selectEl.className = 'item-material w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1A66FF] focus:outline-none';
+        selectEl.addEventListener('change', periksaSemuaStok);
 
-        row.innerHTML = `
-            <div class="md:col-span-5">
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Material *</label>
-                <select name="items[${idx}][id_material]" required onchange="periksaSemuaStok()" class="item-material w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1A66FF] focus:outline-none">
-                    ${optionsHtml}
-                </select>
-            </div>
-            <div class="md:col-span-3">
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jumlah Diminta *</label>
-                <input type="number" step="0.01" min="0.01" required name="items[${idx}][jumlah_diminta]" value="${preset.jumlah_diminta || ''}" oninput="periksaSemuaStok()" placeholder="Jumlah Diminta" class="item-jumlah w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1A66FF] focus:outline-none">
-            </div>
-            <div class="md:col-span-3">
-                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Satuan</label>
-                <input type="text" disabled value="-" class="item-satuan w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-600">
-            </div>
-            <div class="md:col-span-1 flex justify-end">
-                <button type="button" onclick="hapusBaris(this)" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer">Hapus</button>
-            </div>
-        `;
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = 'Pilih Material';
+        selectEl.appendChild(defaultOpt);
+
+        materials.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = String(m.id);
+            opt.textContent = m.nama;
+            if (String(preset.id_material) === String(m.id)) {
+                opt.selected = true;
+            }
+            selectEl.appendChild(opt);
+        });
+
+        const qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.step = '0.01';
+        qtyInput.min = '0.01';
+        qtyInput.required = true;
+        qtyInput.name = `items[${idx}][jumlah_diminta]`;
+        qtyInput.value = preset.jumlah_diminta ?? '';
+        qtyInput.placeholder = 'Jumlah Diminta';
+        qtyInput.className = 'item-jumlah w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1A66FF] focus:outline-none';
+        qtyInput.addEventListener('input', periksaSemuaStok);
+
+        const satInput = document.createElement('input');
+        satInput.type = 'text';
+        satInput.disabled = true;
+        satInput.value = '-';
+        satInput.className = 'item-satuan w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-600';
+
+        const actionWrap = document.createElement('div');
+        actionWrap.className = 'md:col-span-1 flex justify-end';
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.textContent = 'Hapus';
+        removeBtn.className = 'rounded-lg px-2.5 py-2 text-xs font-semibold text-red-600 hover:bg-red-50 cursor-pointer';
+        removeBtn.addEventListener('click', () => hapusBaris(removeBtn));
+        actionWrap.appendChild(removeBtn);
+
+        row.appendChild(buatFieldWrapper('md:col-span-5', 'Material *', selectEl));
+        row.appendChild(buatFieldWrapper('md:col-span-3', 'Jumlah Diminta *', qtyInput));
+        row.appendChild(buatFieldWrapper('md:col-span-3', 'Satuan', satInput));
+        row.appendChild(actionWrap);
 
         container.appendChild(row);
         periksaSemuaStok();

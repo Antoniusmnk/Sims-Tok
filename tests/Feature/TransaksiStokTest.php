@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\BarangKeluar;
 use App\Models\BarangMasuk;
+use App\Models\DetailPermintaan;
 use App\Models\Material;
 use App\Models\MutasiStok;
 use App\Models\Pemasok;
@@ -245,5 +246,48 @@ class TransaksiStokTest extends TestCase
                 ['id_material' => $semen->id_material, 'jumlah' => 5],
             ],
         ])->assertSessionHasErrors('id_permintaan');
+    }
+
+    public function test_form_permintaan_dan_barang_keluar_aman_terhadap_html_injection(): void
+    {
+        extract($this->seedDasar());
+
+        $xssMat = Material::create([
+            'kode' => 'MT-999',
+            'nama' => 'Batu Split </script><script>alert(1)</script>',
+            'satuan' => 'm3',
+            'stok_minimum' => 5,
+            'harga_satuan' => 100000,
+            'stok_saat_ini' => 50,
+            'status' => 'Aman',
+        ]);
+
+        $this->actingAs($mandor);
+        $resMandor = $this->get(route('mandor.permintaan.create'));
+        $resMandor->assertOk();
+        $resMandor->assertDontSee('</script><script>alert(1)</script>', false);
+        $resMandor->assertDontSee('row.innerHTML', false);
+
+        $prm = Permintaan::create([
+            'kode' => 'PRM-999',
+            'tanggal' => now()->toDateString(),
+            'id_mandor' => $mandor->id_pengguna,
+            'id_proyek' => $proyek->id_proyek,
+            'id_verifikator' => $logistik->id_pengguna,
+            'status' => 'Disetujui',
+        ]);
+
+        DetailPermintaan::create([
+            'id_permintaan' => $prm->id_permintaan,
+            'id_material' => $xssMat->id_material,
+            'jumlah_diminta' => 5,
+            'jumlah_disetujui' => 5,
+        ]);
+
+        $this->actingAs($logistik);
+        $resLogistik = $this->get(route('logistik.barang-keluar.create', ['permintaan' => $prm->id_permintaan]));
+        $resLogistik->assertOk();
+        $resLogistik->assertDontSee('</script><script>alert(1)</script>', false);
+        $resLogistik->assertDontSee('row.innerHTML', false);
     }
 }

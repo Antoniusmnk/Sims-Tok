@@ -114,7 +114,20 @@
     });
 @endphp
 <script>
-    const permintaanData = @json($permintaanMap);
+    const permintaanData = @json($permintaanMap, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+    function buatKolomInput(labelText, labelClass, inputEl, extraChild = null) {
+        const col = document.createElement('div');
+        const label = document.createElement('label');
+        label.className = labelClass;
+        label.textContent = labelText;
+        col.appendChild(label);
+        if (extraChild) {
+            col.appendChild(extraChild);
+        }
+        col.appendChild(inputEl);
+        return col;
+    }
 
     function renderPermintaanItems() {
         const select = document.getElementById('id_permintaan');
@@ -124,30 +137,50 @@
 
         if (!info) return;
         proyekInput.value = info.proyek;
-        container.innerHTML = '';
+        container.replaceChildren();
 
         info.items.forEach((item, idx) => {
             const row = document.createElement('div');
             row.className = 'grid grid-cols-1 md:grid-cols-4 gap-4 rounded-xl border border-slate-200 bg-slate-50/50 p-4';
-            row.innerHTML = `
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Material</label>
-                    <input type="hidden" name="items[${idx}][id_material]" value="${item.id_material}">
-                    <input type="text" disabled value="${item.nama}" class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Stok Tersedia</label>
-                    <input type="text" disabled value="${item.stok} ${item.satuan}" class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Harga Satuan (Rp)</label>
-                    <input type="text" disabled value="${Math.round(item.harga).toLocaleString('id-ID')}" class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Keluar (${item.satuan}) *</label>
-                    <input type="number" step="0.01" min="0.01" max="${item.stok}" required name="items[${idx}][jumlah]" value="${item.disetujui}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#1A66FF] focus:outline-none">
-                </div>
-            `;
+
+            const hiddenId = document.createElement('input');
+            hiddenId.type = 'hidden';
+            hiddenId.name = `items[${idx}][id_material]`;
+            hiddenId.value = String(item.id_material);
+
+            const namaInput = document.createElement('input');
+            namaInput.type = 'text';
+            namaInput.disabled = true;
+            namaInput.value = item.nama;
+            namaInput.className = 'w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700';
+
+            const stokInput = document.createElement('input');
+            stokInput.type = 'text';
+            stokInput.disabled = true;
+            stokInput.value = `${item.stok} ${item.satuan}`;
+            stokInput.className = 'w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700';
+
+            const hargaInput = document.createElement('input');
+            hargaInput.type = 'text';
+            hargaInput.disabled = true;
+            hargaInput.value = Math.round(item.harga).toLocaleString('id-ID');
+            hargaInput.className = 'w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700';
+
+            const jumlahInput = document.createElement('input');
+            jumlahInput.type = 'number';
+            jumlahInput.step = '0.01';
+            jumlahInput.min = '0.01';
+            jumlahInput.max = String(item.stok);
+            jumlahInput.required = true;
+            jumlahInput.name = `items[${idx}][jumlah]`;
+            jumlahInput.value = String(item.disetujui);
+            jumlahInput.className = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#1A66FF] focus:outline-none';
+
+            row.appendChild(buatKolomInput('Material', 'block text-xs font-semibold text-slate-600 mb-1', namaInput, hiddenId));
+            row.appendChild(buatKolomInput('Stok Tersedia', 'block text-xs font-semibold text-slate-600 mb-1', stokInput));
+            row.appendChild(buatKolomInput('Harga Satuan (Rp)', 'block text-xs font-semibold text-slate-600 mb-1', hargaInput));
+            row.appendChild(buatKolomInput(`Jumlah Keluar (${item.satuan}) *`, 'block text-xs font-semibold text-slate-700 mb-1', jumlahInput));
+
             container.appendChild(row);
         });
     }
