@@ -181,8 +181,8 @@
 
     function updateTotal() {
         const jml = parseFloat(jumlahInput.value || '0');
-        const hrg = parseFloat(hargaInput.value || '0');
-        if (jml > 0 && hrg >= 0) {
+        const hrg = parseFloat(hargaInput.value);
+        if (jml > 0 && hargaInput.value !== '' && !isNaN(hrg) && hrg >= 0) {
             totalInput.value = 'Rp ' + Math.round(jml * hrg).toLocaleString('id-ID');
         } else {
             totalInput.value = 'Otomatis';
@@ -192,9 +192,7 @@
     materialSelect.addEventListener('change', function () {
         const opt = this.options[this.selectedIndex];
         satuanInput.value = opt.dataset.satuan || 'Otomatis';
-        if (opt.dataset.harga && !hargaInput.value) {
-            hargaInput.value = opt.dataset.harga;
-        }
+        hargaInput.value = opt.dataset.harga ?? '';
         updateTotal();
     });
 
