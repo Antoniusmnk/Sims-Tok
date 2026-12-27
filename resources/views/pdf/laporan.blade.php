@@ -38,23 +38,28 @@
                     <th>Stok Awal</th>
                     <th>Masuk</th>
                     <th>Keluar</th>
+                    <th>Penyesuaian</th>
                     <th>Stok Akhir</th>
                     <th>Nilai (Rp)</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($rows as $row)
+                    @php
+                        $penyesuaianPrefix = $row['penyesuaian'] > 0 ? '+' : '';
+                    @endphp
                     <tr>
                         <td>{{ $row['material'] }}</td>
                         <td>{{ $row['satuan'] }}</td>
                         <td>{{ \App\Support\FormatHelper::angka($row['stok_awal']) }}</td>
                         <td>{{ \App\Support\FormatHelper::angka($row['masuk']) }}</td>
                         <td>{{ \App\Support\FormatHelper::angka($row['keluar']) }}</td>
+                        <td>{{ $penyesuaianPrefix }}{{ \App\Support\FormatHelper::angka($row['penyesuaian']) }}</td>
                         <td>{{ \App\Support\FormatHelper::angka($row['stok_akhir']) }}</td>
                         <td>{{ number_format($row['nilai'], 0, ',', '.') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" style="text-align:center; color:#94a3b8;">Tidak ada data.</td></tr>
+                    <tr><td colspan="8" style="text-align:center; color:#94a3b8;">Tidak ada data.</td></tr>
                 @endforelse
             </tbody>
         </table>

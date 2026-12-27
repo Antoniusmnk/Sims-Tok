@@ -123,6 +123,7 @@ class LaporanController extends Controller
                 'stok_awal' => $stokAwal,
                 'masuk' => $masuk,
                 'keluar' => $keluar,
+                'penyesuaian' => $penyesuaian,
                 'stok_akhir' => $stokAkhir,
                 'nilai' => $stokAkhir * (float) $mat->harga_satuan,
             ];

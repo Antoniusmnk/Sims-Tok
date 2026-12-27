@@ -192,6 +192,12 @@ class MonitoringLaporanNotifikasiTest extends TestCase
         // Manajemen tidak boleh akses form penyesuaian stok
         $this->actingAs($manajemen);
         $this->post(route('logistik.penyesuaian.store'), [])->assertForbidden();
+
+        // Kolom Penyesuaian tampil di Laporan Stok (BUG-005)
+        $resLaporan = $this->get(route('manajemen.laporan.index', ['tab' => 'stok']));
+        $resLaporan->assertOk()->assertSee('Penyesuaian')->assertSee('-85');
+        $rows = collect($resLaporan->viewData('rows'))->keyBy('material');
+        $this->assertSame(-85.0, (float) $rows->get('Semen Portland')['penyesuaian']);
     }
 
     public function test_arsip_transaksi_laporan_dan_ekspor_pdf(): void

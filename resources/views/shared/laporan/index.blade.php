@@ -80,23 +80,28 @@
                         <th class="px-5 py-3.5">Stok Awal</th>
                         <th class="px-5 py-3.5">Masuk</th>
                         <th class="px-5 py-3.5">Keluar</th>
+                        <th class="px-5 py-3.5">Penyesuaian</th>
                         <th class="px-5 py-3.5">Stok Akhir</th>
                         <th class="px-5 py-3.5">Nilai (Rp)</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse($rows as $row)
+                        @php
+                            $penyesuaianPrefix = $row['penyesuaian'] > 0 ? '+' : '';
+                        @endphp
                         <tr class="hover:bg-slate-50/70">
                             <td class="px-5 py-3.5 font-medium text-slate-800">{{ $row['material'] }}</td>
                             <td class="px-5 py-3.5 text-slate-700">{{ $row['satuan'] }}</td>
                             <td class="px-5 py-3.5 text-slate-700">{{ \App\Support\FormatHelper::angka($row['stok_awal']) }}</td>
                             <td class="px-5 py-3.5 text-slate-700">{{ \App\Support\FormatHelper::angka($row['masuk']) }}</td>
                             <td class="px-5 py-3.5 text-slate-700">{{ \App\Support\FormatHelper::angka($row['keluar']) }}</td>
+                            <td class="px-5 py-3.5 text-slate-700">{{ $penyesuaianPrefix }}{{ \App\Support\FormatHelper::angka($row['penyesuaian']) }}</td>
                             <td class="px-5 py-3.5 font-semibold text-slate-900">{{ \App\Support\FormatHelper::angka($row['stok_akhir']) }}</td>
                             <td class="px-5 py-3.5 text-slate-700">{{ number_format($row['nilai'], 0, ',', '.') }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">Tidak ada data material.</td></tr>
+                        <tr><td colspan="8" class="px-5 py-8 text-center text-slate-400">Tidak ada data material.</td></tr>
                     @endforelse
                 </tbody>
             </table>
