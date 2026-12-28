@@ -41,6 +41,7 @@
                        value="{{ old('no_surat_jalan') }}"
                        placeholder="No. Surat Jalan"
                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-[#1A66FF] focus:outline-none focus:ring-2 focus:ring-[#1A66FF]/20">
+                <p class="mt-1 text-xs text-slate-500">Boleh memakai nomor yang sama jika 1 surat jalan berisi lebih dari satu material.</p>
             </div>
 
             <div>

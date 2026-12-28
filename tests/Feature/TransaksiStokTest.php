@@ -290,4 +290,32 @@ class TransaksiStokTest extends TestCase
         $resLogistik->assertDontSee('</script><script>alert(1)</script>', false);
         $resLogistik->assertDontSee('row.innerHTML', false);
     }
+
+    public function test_satu_nomor_surat_jalan_dapat_digunakan_untuk_multi_material(): void
+    {
+        extract($this->seedDasar());
+        $this->actingAs($logistik);
+
+        $this->post(route('logistik.barang-masuk.store'), [
+            'no_surat_jalan' => 'SJ-300',
+            'id_pemasok' => $pemasok->id_pemasok,
+            'id_material' => $semen->id_material,
+            'jumlah' => 10,
+            'harga_satuan' => 65000,
+            'tanggal' => now()->toDateString(),
+            'kondisi' => 'Baik',
+        ])->assertRedirect(route('logistik.barang-masuk.index'));
+
+        $this->post(route('logistik.barang-masuk.store'), [
+            'no_surat_jalan' => 'SJ-300',
+            'id_pemasok' => $pemasok->id_pemasok,
+            'id_material' => $besi->id_material,
+            'jumlah' => 20,
+            'harga_satuan' => 85000,
+            'tanggal' => now()->toDateString(),
+            'kondisi' => 'Baik',
+        ])->assertRedirect(route('logistik.barang-masuk.index'));
+
+        $this->assertSame(2, BarangMasuk::where('no_surat_jalan', 'SJ-300')->count());
+    }
 }
