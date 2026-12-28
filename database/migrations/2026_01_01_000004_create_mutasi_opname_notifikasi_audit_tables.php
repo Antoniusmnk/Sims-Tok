@@ -53,7 +53,7 @@ return new class extends Migration
                 ->nullOnDelete();
             $table->string('jenis', 50);
             $table->text('pesan');
-            $table->timestamp('waktu');
+            $table->dateTime('waktu');
             $table->boolean('dibaca')->default(false);
             $table->timestamps();
         });
@@ -63,7 +63,7 @@ return new class extends Migration
             $table->foreignId('id_pengguna')
                 ->constrained('pengguna', 'id_pengguna')
                 ->restrictOnDelete();
-            $table->timestamp('waktu');
+            $table->dateTime('waktu');
             $table->string('aktivitas');
             $table->string('data_ref', 100)->nullable();
             $table->timestamps();
